@@ -1,0 +1,34 @@
+# Only in a scratch repository, on a branch of its own: what a Mac with an Intel processor gets from the documented commands.
+name: Observation, Intel Mac
+on:
+  push:
+    branches: [observation]
+permissions:
+  contents: read
+jobs:
+  intel:
+    runs-on: macos-15-intel
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Get the pinned mise
+        run: |
+          mkdir client
+          curl -fsSL -o client/mise https://github.com/jdx/mise/releases/download/v2026.12.16/mise-v2026.12.16-macos-x64
+          echo "248ceb83def1a85710169efc05f4e177058da86c2aa283c09b94a06066657bd3  client/mise" | shasum -a 256 -c -
+          chmod 755 client/mise
+      - name: Observe
+        run: python3 -B .github/observation/intel.py "$PWD" "$GITHUB_REPOSITORY" "$PWD/client/mise" "$RUNNER_TEMP/observed"
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: intel-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/observed/log.txt
+            ${{ runner.temp }}/observed/observation.json
+          if-no-files-found: error

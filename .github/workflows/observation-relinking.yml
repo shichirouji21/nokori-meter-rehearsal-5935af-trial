@@ -1,8 +1,6 @@
 # Only in a scratch repository, on a branch of its own: the commands of RELINKING.md for Linux, from the public archive.
 name: Observation, relinking on Linux
-on:
-  push:
-    branches: [observation]
+on: workflow_dispatch  # it ran with the first push of this branch
 permissions:
   contents: read
 jobs:
